@@ -1,6 +1,6 @@
 # Support Ops Console
 
-Full-stack **Support Operations Console** for an e-commerce store: an OpenAI tool-calling agent plus a human review dashboard. Guardrails and concurrency are enforced in application code and PostgreSQL — not in the prompt.
+Full-stack **Support Operations Console** for an e-commerce store: a tool-calling agent plus a human review dashboard. Guardrails and concurrency are enforced in application code and PostgreSQL — not in the prompt.
 
 ## What it does
 
@@ -14,7 +14,7 @@ Full-stack **Support Operations Console** for an e-commerce store: an OpenAI too
 
 - TypeScript / Next.js (App Router)
 - PostgreSQL + Prisma
-- OpenAI Chat Completions tool-calling loop
+- Tool-calling loop on Groq (`openai/gpt-oss-120b`) through the OpenAI SDK. If `GROQ_API_KEY` is unset, the same loop uses OpenAI.
 
 ## Quick start (local)
 

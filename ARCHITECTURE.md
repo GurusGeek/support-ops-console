@@ -31,7 +31,7 @@ Prompts describe policy for the model. Approval calls `executeRefund` and `execu
 
 ## Tool Design
 
-Tools are OpenAI function-calling schemas with TypeScript executors in `src/lib/agent/tools.ts`. The loop in `src/lib/agent/run-agent.ts` lets the model choose tools up to `MAX_STEPS`; the sequence is **not hardcoded**.
+Tools are function-calling schemas with TypeScript executors in `src/lib/agent/tools.ts`. The loop in `src/lib/agent/run-agent.ts` lets the model choose tools up to `MAX_STEPS`; the sequence is **not hardcoded**. The deployed model is Groq `openai/gpt-oss-120b` via the OpenAI-compatible API. OpenAI is only used when `GROQ_API_KEY` is absent.
 
 Design choices:
 
