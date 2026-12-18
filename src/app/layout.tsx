@@ -15,6 +15,10 @@ const mono = IBM_Plex_Mono({
   weight: ["400", "500"],
 });
 
+// Every screen reads live queue state. A static build would freeze those numbers
+// and fail when the database is not reachable from the build machine.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: {
     default: "Support operations",
