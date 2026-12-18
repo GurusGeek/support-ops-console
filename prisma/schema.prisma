@@ -1,0 +1,160 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OrderStatus {
+  PENDING
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+enum SupportRequestStatus {
+  RECEIVED
+  AGENT_RUNNING
+  AUTO_EXECUTED
+  ESCALATED
+  APPROVED
+  REJECTED
+  FAILED
+}
+
+enum EscalationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ProposedActionType {
+  REFUND
+  CANCEL
+  REPLACE
+}
+
+model Customer {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  createdAt DateTime @default(now())
+  orders    Order[]
+}
+
+model Order {
+  id           Int         @id
+  customerId   String
+  customer     Customer    @relation(fields: [customerId], references: [id])
+  status       OrderStatus
+  totalCents   Int
+  currency     String      @default("USD")
+  shippingAddr String
+  createdAt    DateTime    @default(now())
+  shippedAt    DateTime?
+  items        OrderItem[]
+  payment      Payment?
+  refund       Refund?
+
+  @@index([customerId])
+  @@index([status])
+}
+
+model OrderItem {
+  id        String @id @default(cuid())
+  orderId   Int
+  order     Order  @relation(fields: [orderId], references: [id])
+  sku       String
+  name      String
+  quantity  Int
+  unitCents Int
+}
+
+model Payment {
+  id          String   @id @default(cuid())
+  orderId     Int      @unique
+  order       Order    @relation(fields: [orderId], references: [id])
+  amountCents Int
+  method      String
+  paidAt      DateTime @default(now())
+}
+
+/// UNIQUE(orderId) is the concurrency hard-stop for double refunds.
+model Refund {
+  id              String   @id @default(cuid())
+  orderId         Int      @unique
+  order           Order    @relation(fields: [orderId], references: [id])
+  amountCents     Int
+  reason          String
+  supportRequestId String?
+  createdAt       DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model SupportRequest {
+  id            String               @id @default(cuid())
+  customerEmail String
+  message       String
+  orderIdHint   Int?
+  status        SupportRequestStatus @default(RECEIVED)
+  outcome       String?
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+  agentRuns     AgentRun[]
+  escalation    Escalation?
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model AgentRun {
+  id               String         @id @default(cuid())
+  supportRequestId String
+  supportRequest   SupportRequest @relation(fields: [supportRequestId], references: [id])
+  model            String
+  reasoning        String?
+  finalOutcome     String?
+  startedAt        DateTime       @default(now())
+  finishedAt       DateTime?
+  toolCalls        ToolCall[]
+
+  @@index([supportRequestId])
+}
+
+model ToolCall {
+  id         String   @id @default(cuid())
+  agentRunId String
+  agentRun   AgentRun @relation(fields: [agentRunId], references: [id])
+  sequence   Int
+  name       String
+  arguments  Json
+  result     Json
+  createdAt  DateTime @default(now())
+
+  @@index([agentRunId])
+}
+
+/// version + status gate concurrent approvals: exactly one approve wins.
+model Escalation {
+  id               String             @id @default(cuid())
+  supportRequestId String             @unique
+  supportRequest   SupportRequest     @relation(fields: [supportRequestId], references: [id])
+  actionType       ProposedActionType
+  proposedAction   Json
+  reason           String
+  agentReasoning   String
+  orderSnapshot    Json
+  status           EscalationStatus   @default(PENDING)
+  version          Int                @default(1)
+  reviewerNote     String?
+  reviewedAt       DateTime?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@index([status])
+}
