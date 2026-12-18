@@ -80,7 +80,7 @@ const TOOL_SCHEMAS: ChatCompletionTool[] = [
     function: {
       name: "request_refund",
       description:
-        "Propose a refund. Always escalates to a human; never auto-executes.",
+        "Propose a refund only when the customer asked for a refund. Always escalates; never auto-executes. Do not use this for a cancel or a replacement.",
       parameters: {
         type: "object",
         properties: {
@@ -99,7 +99,7 @@ const TOOL_SCHEMAS: ChatCompletionTool[] = [
     function: {
       name: "cancel_order",
       description:
-        "Cancel an unshipped order. Auto-executes only if guardrails pass.",
+        "Cancel an unshipped order. Auto-executes only if guardrails pass. If the order has shipped, escalate with actionType CANCEL. Do not turn it into a refund.",
       parameters: {
         type: "object",
         properties: {
@@ -117,7 +117,7 @@ const TOOL_SCHEMAS: ChatCompletionTool[] = [
     function: {
       name: "escalate_to_human",
       description:
-        "Escalate ambiguous, replacement, ownership, or high-risk cases.",
+        "Escalate a case. Use CANCEL when a cancel cannot auto-run. Use REPLACE for damage or a replacement. Use REFUND only when the customer asked for a refund.",
       parameters: {
         type: "object",
         properties: {

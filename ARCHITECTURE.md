@@ -50,7 +50,7 @@ Why not let the agent call SQL or a generic CRUD API? Because the assessment’s
 | Refund > payment | `AMOUNT_EXCEEDS_PAYMENT` from guardrails; no escalation with invalid amount if `request_refund` is used (pre-check fails) |
 | Someone else’s order | `OWNERSHIP_MISMATCH`; agent instructed to escalate, not retry as another user |
 | Already refunded | Guardrail + unique constraint; concurrent second refund → `ConcurrencyError` |
-| Cancel after ship | `ALREADY_SHIPPED`; model should switch to refund/replace escalation |
+| Cancel after ship | `ALREADY_SHIPPED`. A cancel request is escalated as CANCEL, and Approve stays blocked. The code refuses to rewrite it into a refund (`assertRefundMatchesRequest`). |
 | Concurrent approvals | Second `approve` gets HTTP 409; UI refreshes to show resolved state |
 
 ## Build vs Buy (production)

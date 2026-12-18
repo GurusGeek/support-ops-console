@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db/prisma";
 import { assertCancelAllowed } from "@/lib/guardrails/cancel";
 import { GuardrailError } from "@/lib/guardrails/errors";
+import { assertRefundMatchesRequest } from "@/lib/guardrails/intent";
 import { assertOrderOwnership, assertRefundAllowed } from "@/lib/guardrails/refund";
 import { createEscalation, type ProposedAction } from "@/lib/services/escalations";
 import { executeCancel } from "@/lib/services/mutations";
@@ -78,6 +79,10 @@ export function buildAgentTools(ctx: AgentToolContext) {
         agentReasoning: string;
       }) =>
         tracked("request_refund", args, async () => {
+          const request = await prisma.supportRequest.findUniqueOrThrow({
+            where: { id: ctx.supportRequestId },
+          });
+          assertRefundMatchesRequest(request.message);
           const order = await getOrderById(args.orderId);
           assertOrderOwnership(order.customer.email, ctx.customerEmail);
           assertRefundAllowed(order, args.amountCents);
@@ -137,6 +142,12 @@ export function buildAgentTools(ctx: AgentToolContext) {
         agentReasoning: string;
       }) =>
         tracked("escalate_to_human", args, async () => {
+          if (args.actionType === "REFUND") {
+            const request = await prisma.supportRequest.findUniqueOrThrow({
+              where: { id: ctx.supportRequestId },
+            });
+            assertRefundMatchesRequest(request.message);
+          }
           const action = proposedAction(args);
           const escalation = await createEscalation({
             supportRequestId: ctx.supportRequestId,
