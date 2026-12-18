@@ -2,7 +2,7 @@ import Link from "next/link";
 import { StatusBadge } from "@/components/StatusBadge";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { prisma } from "@/lib/db/prisma";
-import { formatWhen, shortId } from "@/lib/format";
+import { formatWhen, plainText, shortId } from "@/lib/format";
 import { decisionLabel } from "@/lib/review-model";
 
 export const metadata = { title: "Queue" };
@@ -45,7 +45,7 @@ export default async function QueuePage({
       <PageHeader
         kicker="Queue"
         title="Every case"
-        lede="Executed means the agent was allowed to finish it. Escalated means a person still has to approve or reject."
+        lede="Executed means the agent finished the case. Approved means a reviewer allowed it. The Executed filter shows both. Escalated means a person still has to decide."
         aside={
           <Link href="/" className="btn btn-quiet">
             New case
@@ -104,7 +104,7 @@ export default async function QueuePage({
                   </td>
                   <td className="max-w-sm px-4 py-4">
                     <p className="text-muted">
-                      {request.escalation?.reason ?? request.outcome ?? "Waiting on the agent."}
+                      {plainText(request.escalation?.reason ?? request.outcome ?? "Waiting on the agent.")}
                     </p>
                     {request.escalation ? (
                       <Link href={`/escalations/${request.escalation.id}`} className="btn btn-quiet mt-3">

@@ -31,7 +31,7 @@ export default async function IntakePage() {
       <PageHeader
         kicker="Intake"
         title="Open a support case"
-        lede="The agent reads the message, looks up the order, and either cancels an unshipped order or hands the case to a reviewer. Refunds are never taken here."
+        lede="The agent reads the message, looks up the order, and either cancels an unshipped order or hands the case to a reviewer. Refunds are not issued on this page."
       />
 
       <section className="grid gap-3 sm:grid-cols-3">

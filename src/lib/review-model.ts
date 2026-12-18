@@ -96,7 +96,7 @@ export function risksForReview(input: {
       risks.push({
         level: "block",
         title: "Refund is larger than the payment",
-        detail: `Proposed ${amount} cents against ${paid} cents paid. Approval will be rejected by the guardrail.`,
+        detail: `Proposed ${formatMoney(amount)} against ${formatMoney(paid)} paid. Approval will be rejected.`,
       });
     }
     if (order.refund || order.status === "REFUNDED") {

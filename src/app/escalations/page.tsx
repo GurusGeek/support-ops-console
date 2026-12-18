@@ -2,7 +2,7 @@ import Link from "next/link";
 import { StatusBadge } from "@/components/StatusBadge";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { prisma } from "@/lib/db/prisma";
-import { formatMoney, formatWhen, shortId } from "@/lib/format";
+import { formatMoney, formatWhen, plainText, shortId } from "@/lib/format";
 import { asProposedAction } from "@/lib/review-model";
 
 export const metadata = { title: "Review" };
@@ -79,7 +79,7 @@ function CaseList({
                       {item.actionType}
                       {amount ? ` ${amount}` : ""} · {item.supportRequest.customerEmail}
                     </p>
-                    <p className="mt-1 text-sm text-muted">{item.reason}</p>
+                    <p className="mt-1 text-sm text-muted">{plainText(item.reason)}</p>
                   </div>
                   <p className="text-xs text-muted">{formatWhen(item.createdAt)}</p>
                 </Link>

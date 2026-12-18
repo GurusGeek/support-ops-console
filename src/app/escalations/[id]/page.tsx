@@ -5,7 +5,7 @@ import { LiveCase } from "@/components/review/LiveCase";
 import { OrderFacts } from "@/components/orders/OrderFacts";
 import { StatusBadge } from "@/components/StatusBadge";
 import { prisma } from "@/lib/db/prisma";
-import { formatMoney, formatWhen, shortId } from "@/lib/format";
+import { formatMoney, formatWhen, plainText, shortId } from "@/lib/format";
 import {
   approvalEffect,
   asOrderSnapshot,
@@ -74,7 +74,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
           <section className="panel">
             <h2 className="section-title">Why the agent stopped</h2>
             <p className="mt-2 text-sm leading-relaxed">{escalation.agentReasoning}</p>
-            <p className="mt-3 text-sm text-muted">Escalation note: {escalation.reason}</p>
+            <p className="mt-3 text-sm text-muted">Escalation note: {plainText(escalation.reason)}</p>
           </section>
 
           <section className="panel">
@@ -137,7 +137,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
             status={escalation.status}
             effect={
               blocked
-                ? "Approval stays off. The server would reject this action even if the button were forced."
+                ? "Approve is disabled. The server rejects this action."
                 : approvalEffect(action, order)
             }
             approveBlocked={blocked}

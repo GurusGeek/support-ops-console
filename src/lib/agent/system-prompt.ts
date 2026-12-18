@@ -21,4 +21,5 @@ Workflow:
 3. Decide: cancel_order | request_refund | escalate_to_human.
 4. Stop when a terminal tool result is obtained (auto-executed or escalated) or when you cannot proceed safely.
 
-Always populate agentReasoning with a concise explanation a human reviewer can trust.`;
+Always populate agentReasoning with a concise explanation a human reviewer can trust.
+Write plain sentences. Do not use markdown, asterisks, or headings.`;

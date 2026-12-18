@@ -21,3 +21,11 @@ export function formatWhen(value: Date | string | null | undefined): string {
 export function shortId(id: string): string {
   return id.slice(-6).toUpperCase();
 }
+
+/** Model text sometimes includes markdown. Reviewers should see words, not asterisks. */
+export function plainText(value: string): string {
+  return value
+    .replace(/\*\*(.*?)\*\*/g, "$1")
+    .replace(/__(.*?)__/g, "$1")
+    .replace(/`([^`]+)`/g, "$1");
+}

@@ -18,7 +18,7 @@ export default async function OrdersPage() {
       <PageHeader
         kicker="Ledger"
         title="Orders"
-        lede={`${refundCount} refund ${refundCount === 1 ? "row" : "rows"} on file. A second refund for the same order cannot be inserted.`}
+        lede={`${refundCount} ${refundCount === 1 ? "refund" : "refunds"} on file. The same order cannot be refunded twice.`}
       />
 
       <div className="overflow-x-auto rounded-lg border border-line bg-panel">

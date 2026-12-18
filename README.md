@@ -8,7 +8,7 @@ Full-stack **Support Operations Console** for an e-commerce store: a tool-callin
 2. Agent loop chooses tools (`lookup_order`, `request_refund`, `cancel_order`, …)
 3. Unshipped cancels may auto-execute after guardrails
 4. Refunds / replacements always escalate
-5. Reviewer approves or rejects; approval runs the same guarded mutation path
+5. Reviewer approves or rejects; approval runs the same guardrails
 
 ## Stack
 
@@ -53,7 +53,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | --- | --- | --- | --- |
 | 1043 | alice@example.com | DELIVERED | Refund → escalation |
 | 1044 | bob@example.com | PROCESSING | Auto-cancel |
-| 1045 | cara@example.com | SHIPPED | Cancel blocked / replace escalate |
+| 1045 | cara@example.com | SHIPPED | Cancel blocked; replacement escalates |
 | 1046 | alice@example.com | REFUNDED | Double-refund refusal |
 | 1047 | bob@example.com | PENDING | Concurrency tests |
 

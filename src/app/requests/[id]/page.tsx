@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StatusBadge } from "@/components/StatusBadge";
 import { prisma } from "@/lib/db/prisma";
-import { formatWhen, shortId } from "@/lib/format";
+import { formatWhen, plainText, shortId } from "@/lib/format";
 import { decisionLabel } from "@/lib/review-model";
 
 export default async function RequestPage({ params }: { params: Promise<{ id: string }> }) {
@@ -36,7 +36,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
       <section className="panel">
         <h2 className="section-title">Request</h2>
         <p className="mt-2 text-base leading-relaxed">{request.message}</p>
-        <p className="mt-4 text-sm text-muted">Outcome: {request.outcome ?? "Still open."}</p>
+        <p className="mt-4 text-sm text-muted">Outcome: {request.outcome ? plainText(request.outcome) : "Still open."}</p>
         {request.escalation ? (
           <Link
             href={`/escalations/${request.escalation.id}`}
@@ -58,7 +58,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
               {run.finishedAt ? ` → ${formatWhen(run.finishedAt)}` : ""}
             </p>
           </div>
-          {run.reasoning ? <p className="mt-3 text-sm leading-relaxed">{run.reasoning}</p> : null}
+          {run.reasoning ? <p className="mt-3 text-sm leading-relaxed">{plainText(run.reasoning)}</p> : null}
           <ol className="mt-4 space-y-3">
             {run.toolCalls.map((call) => (
               <li key={call.id} className="rounded-md border border-line bg-paper px-3 py-3">

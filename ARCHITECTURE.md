@@ -2,7 +2,7 @@
 
 ## Agent Boundary
 
-The product rule is absolute: **an incorrect refund or cancellation is worse than over-escalating**. The human reviewer is the control plane; the agent is a proposal engine with a narrow auto-execute lane.
+The product rule is absolute: **an incorrect refund or cancellation is worse than over-escalating**. The reviewer decides. The agent proposes actions, and it may auto-execute only a narrow set of them.
 
 ### Autonomous (agent may execute)
 
@@ -66,7 +66,7 @@ Why not let the agent call SQL or a generic CRUD API? Because the assessment’s
 | Secrets | `.env` | Cloud secret manager |
 | Infra | Docker Compose + single Next.js app | ECS/Fly/Kubernetes or Vercel + Neon/RDS |
 
-We intentionally **did not** reinvent a queue or agent framework for an 8-hour assessment. We **did** keep the risky bits (money movement, concurrency) in boring, testable TypeScript + Postgres constraints.
+We did not build a queue or an agent framework for an 8-hour assessment. We did keep money movement and concurrency in testable TypeScript and Postgres constraints.
 
 ## Design Decisions
 
@@ -74,17 +74,17 @@ We intentionally **did not** reinvent a queue or agent framework for an 8-hour a
 
 - **Alternatives:** (a) auto-refund below a dollar threshold; (b) escalate everything including cancels.
 - **Rejected (a)** — threshold policies drift and are easy to get wrong under partial shipments; conflicts with “incorrect refund is worse.”
-- **Rejected pure (b)** — clear unshipped cancels are low-blast-radius and demonstrate a real auto lane without weakening refund safety.
-- **Chose** hybrid aligned with the product principle.
+- **Rejected pure (b)** — a clearly allowed unshipped cancel does little harm, and it shows a real auto-execute path without weakening refund safety.
+- **Chose** a hybrid that matches the product rule above.
 
 ### 2. Database constraints + row locks, not “check-then-act” in the LLM layer
 
 - **Alternatives:** in-memory mutex; “only one agent job at a time”; rely on prompt “don’t double refund.”
-- **Rejected** — reviewers explicitly fire concurrent requests; prompts and process-local locks fail across instances.
+- **Rejected** — reviewers send concurrent requests on purpose; prompts and process-local locks fail across instances.
 - **Chose** `Refund.orderId` uniqueness, `SELECT FOR UPDATE`, and escalation `updateMany` with version/status predicates.
 
 ### 3. Single Next.js app (API + UI) over a split service
 
 - **Alternatives:** Nest/Fastify API + separate React SPA; Python agent service.
-- **Rejected for this scope** — extra deploy surfaces and CORS/auth glue without improving the evaluation criteria.
-- **Chose** TypeScript end-to-end in Next.js App Router so one deploy URL serves console + agent + guardrails, with domain logic isolated under `src/lib/` for a clean debrief.
+- **Rejected for this scope** — a second service adds another deploy, plus CORS and auth wiring, and does not improve the evaluation criteria.
+- **Chose** TypeScript end-to-end in Next.js App Router so one URL serves the console, the agent, and the guardrails. Domain logic stays under `src/lib/`.
